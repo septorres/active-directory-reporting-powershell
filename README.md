@@ -1,45 +1,51 @@
 # Active Directory Reporting (PowerShell)
 
-Projeto de portfólio baseado em rotinas de relatórios e auditorias de Active Directory com as quais trabalhei em **2023**. Os scripts foram **reescritos e simplificados em 2026**, usando parâmetros genéricos, para demonstrar o fluxo sem expor o ambiente corporativo original.
+![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE?logo=powershell&logoColor=white) ![Active Directory](https://img.shields.io/badge/Active%20Directory-read--only-0078D4?logo=microsoft&logoColor=white)
 
-## O problema
+**O problema:** auditar quem existe em cada OU, quais contas estão desativadas e quem acumula grupos demais é uma tarefa recorrente na administração de AD. Feita na mão pelo console, é lenta e difícil de repetir.
 
-Na administração de AD, era necessário consultar usuários em unidades organizacionais (OUs), revisar grupos e gerar relatórios CSV. O histórico inclui também diagnóstico de falhas de exportação quando o arquivo estava aberto em outro programa.
+**A solução:** scripts PowerShell parametrizados que consultam o AD em **modo somente leitura** e geram relatórios CSV com data e hora, prontos para revisão ou auditoria.
 
-## O que está incluído
+## Scripts
 
-- `scripts/Get-AdUserReport.ps1`: consulta usuários de uma OU, com opção de incluir contas desativadas; exporta conta, nome, departamento, status e número de grupos diretos.
-- `scripts/Get-AdGroupAudit.ps1`: identifica usuários com determinada quantidade mínima de grupos diretos.
-- `samples/example-output.csv`: saída **fictícia** apenas para ilustrar o formato.
+| Script | O que faz |
+|---|---|
+| `scripts/Get-AdUserReport.ps1` | Lista usuários de uma OU (opcionalmente incluindo desativados) com conta, nome, departamento, status e nº de grupos diretos |
+| `scripts/Get-AdGroupAudit.ps1` | Identifica usuários com uma quantidade mínima de grupos diretos, útil para revisar excesso de permissões |
 
-Os scripts consultam o Active Directory em **modo somente leitura**. Eles não desativam contas, alteram grupos ou enviam e-mails.
-
-## Requisitos
-
-- Windows PowerShell 5.1 com o módulo `ActiveDirectory` (RSAT).
-- Permissões de leitura em um ambiente AD autorizado.
-- Uma OU existente para informar em `-SearchBase`.
+Exemplo de saída (fictícia): [`samples/example-output.csv`](samples/example-output.csv)
 
 ## Como executar
 
 ```powershell
+# Relatório de usuários ativos de uma OU
 .\scripts\Get-AdUserReport.ps1 -SearchBase 'OU=People,DC=example,DC=local'
+
+# Incluindo contas desativadas
 .\scripts\Get-AdUserReport.ps1 -SearchBase 'OU=People,DC=example,DC=local' -IncludeDisabled
+
+# Usuários com 2 ou mais grupos diretos
 .\scripts\Get-AdGroupAudit.ps1 -SearchBase 'OU=People,DC=example,DC=local' -MinimumDirectGroups 2
 ```
 
-Substitua a OU de exemplo por outra **do seu ambiente autorizado**. Os CSVs ficam em `output/` com data e hora no nome.
+Os CSVs são gravados em `output/`, com data e hora no nome do arquivo.
 
-## Limitações e cuidados
+**Requisitos:** Windows PowerShell 5.1 com o módulo `ActiveDirectory` (RSAT), permissão de leitura num AD autorizado e uma OU válida em `-SearchBase`.
 
-- `MemberOf` não representa todas as permissões efetivas: não resolve grupos aninhados e pode não incluir o grupo primário.
-- Em um AD real, os relatórios podem conter dados pessoais. Proteja, retenha e descarte os CSVs conforme as regras da organização.
-- Este código **não foi executado contra um AD real** na preparação do portfólio.
-- Scripts antigos que modificavam contas ou enviavam e-mails não foram publicados.
+## Decisões de segurança
+
+- **Somente leitura.** Os scripts não desativam contas, não alteram grupos e não enviam e-mails. Rotinas que modificavam o ambiente ficaram de fora desta versão pública, de propósito.
+- **Sem dados reais.** OUs e saídas de exemplo são genéricas.
+- **Dados pessoais.** Em um AD real, os relatórios contêm dados pessoais: proteja, retenha e descarte os CSVs conforme a política da organização.
+
+## Limitações conhecidas
+
+- `MemberOf` mostra apenas grupos **diretos**: não resolve grupos aninhados e pode não incluir o grupo primário, então não representa todas as permissões efetivas.
 
 ## Origem
 
-- **2023:** experiência com consultas a OUs, grupos, relatórios CSV e investigação de erros de scripts PowerShell.
-- **2026:** reescrita e simplificação para uma demonstração pública.
+Baseado em rotinas de relatório e auditoria de AD com que trabalhei em 2023. Reescrito e simplificado em 2026 como demonstração pública, com parâmetros genéricos, sem código nem dados do ambiente corporativo original.
 
-Esta versão é uma **adaptação para portfólio**; não é uma cópia literal do código usado em 2023 nem foi apresentada como código de produção.
+---
+
+<sub>Fernando Torres · [ftorres.pages.dev](https://ftorres.pages.dev/) · [LinkedIn](https://www.linkedin.com/in/fernandodetorres)</sub>
